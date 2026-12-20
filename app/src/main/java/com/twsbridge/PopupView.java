@@ -87,6 +87,7 @@ final class PopupView {
     private static boolean dismissing;
     private static TextView batteryView;
     private static ImageView batteryIconView;
+    private static int batteryIconColor;
     private static String currentAddress;
     private static long currentRequestTime;
     private static int singleBatterySizeSp;
@@ -406,12 +407,15 @@ final class PopupView {
         final LinearLayout card;
         final TextView level;
         final ImageView icon;
+        final int iconColor;
         final WindowManager.LayoutParams params;
 
-        CardContent(LinearLayout card, TextView level, ImageView icon, WindowManager.LayoutParams params) {
+        CardContent(LinearLayout card, TextView level, ImageView icon, int iconColor,
+                    WindowManager.LayoutParams params) {
             this.card = card;
             this.level = level;
             this.icon = icon;
+            this.iconColor = iconColor;
             this.params = params;
         }
     }
@@ -502,6 +506,8 @@ final class PopupView {
         int subColor = dark ? 0xFFC4C6DA : 0xFF44475B;
         int containerColor = dark ? 0xFF263AA5 : 0xFFDEE3FF;
         int accentColor = dark ? 0xFFDEE3FF : 0xFF101C62;
+        // 深色模式弹窗图标固定为白色，避免跟随文字状态色被系统主题染黑。
+        int iconColor = dark ? 0xFFFFFFFF : accentColor;
 
         int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         LinearLayout card;
@@ -571,7 +577,8 @@ final class PopupView {
             levelRow.setBackground(cardBackground(context, containerColor, 24));
             levelRow.setPadding(dp(context, 20), dp(context, 10), dp(context, 20), dp(context, 10));
             batteryIcon = new ImageView(context);
-            batteryIcon.setImageDrawable(batteryDrawable(context, accentColor, battery));
+            batteryIcon.setImageTintList(null);
+            batteryIcon.setImageDrawable(batteryDrawable(context, iconColor, battery));
             batteryIcon.setVisibility(battery >= 0 ? View.VISIBLE : View.GONE);
             LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(
                     dp(context, 22), dp(context, 12));
@@ -653,7 +660,7 @@ final class PopupView {
             lp.y = dp(context, 72);
         }
 
-        return new CardContent(card, levelView, batteryIcon, lp);
+        return new CardContent(card, levelView, batteryIcon, iconColor, lp);
     }
 
     private static void showInternal(Context context, String address, String fallbackName,
@@ -684,6 +691,7 @@ final class PopupView {
         topYLimit = systemBarHeight(context, "status_bar_height", dp(context, 28)) + dp(context, 2);
         batteryView = levelView;
         batteryIconView = batteryIcon;
+        batteryIconColor = content.iconColor;
         currentAddress = address;
         bottomStyle = bottom;
         multiBatteryShown = isSamsungBuds(fallbackName);
@@ -954,8 +962,9 @@ final class PopupView {
             batteryIconView.setVisibility(View.GONE);
             return;
         }
+        batteryIconView.setImageTintList(null);
         batteryIconView.setImageDrawable(batteryDrawable(batteryIconView.getContext(),
-                batteryView.getCurrentTextColor(), level));
+                batteryIconColor, level));
         batteryIconView.setVisibility(View.VISIBLE);
     }
 
@@ -1107,6 +1116,7 @@ final class PopupView {
         baseY = 0;
         batteryView = null;
         batteryIconView = null;
+        batteryIconColor = 0;
         currentAddress = null;
         multiBatteryShown = false;
         dismissing = false;
